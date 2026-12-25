@@ -1460,12 +1460,10 @@ function panFindingNormal(value, terms = []) {
     normalized === panNormalize(term)
   );
 }
-
-
 function panBuildDifferentialEvidence(data, pji) {
   const results = [];
 
-  const applicableDiagnoses = {
+  const jointDiagnoses = {
     TKA: [
       "infection",
       "asepticLoosening",
@@ -1531,6 +1529,25 @@ function panBuildDifferentialEvidence(data, pji) {
       "other"
     ]
   };
+
+  function addDiagnosis(
+    key,
+    supporting = [],
+    opposing = [],
+    limitations = []
+  ) {
+    if (!jointDiagnoses[data.joint]?.includes(key)) return;
+
+    results.push({
+      key,
+      diagnosis: panDiagnosisLabel(key),
+      supporting,
+      opposing,
+      limitations
+    });
+  }
+
+
 
   function addDiagnosis(
     key,
