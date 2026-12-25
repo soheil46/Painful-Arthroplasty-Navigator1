@@ -1164,111 +1164,30 @@ function panAssessICM2018(data) {
     };
   }
 
+  
   /* Preoperative score 2-5:
-     Intraoperative criteria are needed for combined scoring. */
-
-  const intraItems = [];
-  let intraScore = 0;
-  const intraMissing = [];
-
-  function addIntra(label, value, points, assessed) {
-    panAddScoreItem(
-      intraItems,
-      label,
-      value,
-      points,
-      assessed
-    );
-
-    if (!assessed) {
-      intraMissing.push(label);
-    } else {
-      intraScore += points;
-    }
-  }
-
-  const histology = extra.panFrozenSection;
-  addIntra(
-    "Positive histology / frozen section",
-    histology,
-    panIsYes(histology) ? 3 : 0,
-    !panIsUnassessed(histology)
-  );
-
-  const purulence = extra.panIntraopPurulence;
-  addIntra(
-    "Intraoperative purulence",
-    purulence,
-    panIsYes(purulence) ? 3 : 0,
-    !panIsUnassessed(purulence)
-  );
-
-  const singleCulture = extra.panSinglePositiveCulture;
-  addIntra(
-    "Single positive intraoperative culture",
-    singleCulture,
-    panIsYes(singleCulture) ? 2 : 0,
-    !panIsUnassessed(singleCulture)
-  );
-
-  if (intraMissing.length > 0) {
-    return {
-      system: "2018 ICM Hip/Knee Criteria",
-      classification:
-        "Possibly infected - intraoperative assessment required",
-      status: "incomplete",
-      majorCriteria: [],
-      preoperativeScore,
-      intraoperativeScore: intraScore,
-      finalScore: null,
-      preItems,
-      intraItems,
-      missing: intraMissing,
-      evidence: preItems.filter(item => item.points > 0),
-      caveat:
-        "The combined score is incomplete because one or more intraoperative criteria have not been assessed."
-    };
-  }
-
-  const finalScore = preoperativeScore + intraScore;
-
-  let classification;
-  let status;
-
-  if (finalScore >= 6) {
-    classification = "Infected by combined ICM score";
-    status = "infected";
-  } else if (finalScore >= 4) {
-    classification = "Inconclusive by combined ICM score";
-    status = "inconclusive";
-  } else {
-    classification = "Not infected by combined ICM score";
-    status = "notinfected";
-  }
+     Indeterminate preoperative assessment.
+     Intraoperative criteria must not be requested
+     unless surgery has actually been performed. */
 
   return {
     system: "2018 ICM Hip/Knee Criteria",
-    classification,
-    status,
+    classification:
+      "Possibly infected - indeterminate preoperative score (2-5)",
+    status: "inconclusive",
     majorCriteria: [],
     preoperativeScore,
-    intraoperativeScore: intraScore,
-    finalScore,
+    intraoperativeScore: null,
+    finalScore: null,
     preItems,
-    intraItems,
+    intraItems: [],
     missing: [],
-    evidence: [
-      ...preItems.filter(item => item.points > 0),
-      ...intraItems.filter(item => item.points > 0)
-    ],
+    evidence: preItems.filter(item => item.points > 0),
     caveat:
-      "The scoring system supports, but does not replace, clinical judgment. Low scores do not absolutely exclude infection."
+      "The preoperative score is indeterminate. Intraoperative criteria must only be assessed if surgery is performed. Do not interpret unavailable intraoperative findings as negative."
   };
 }
 
-/* =========================
-   END OF PART 2
-========================= */
 
 /* =========================================================
    PART 3 - SHOULDER PJI & DIAGNOSTIC ENGINE
@@ -1542,9 +1461,76 @@ function panFindingNormal(value, terms = []) {
   );
 }
 
+
 function panBuildDifferentialEvidence(data, pji) {
-  const selected = data.selectedDiagnoses || [];
   const results = [];
+
+  const applicableDiagnoses = {
+    TKA: [
+      "infection",
+      "asepticLoosening",
+      "instability",
+      "malposition",
+      "polyethyleneWear",
+      "periprostheticFracture",
+      "arthrofibrosis",
+      "extensorMechanism",
+      "patellofemoral",
+      "osteolysis",
+      "neurologic",
+      "referredPain",
+      "other"
+    ],
+
+    THA: [
+      "infection",
+      "asepticLoosening",
+      "instability",
+      "malposition",
+      "polyethyleneWear",
+      "periprostheticFracture",
+      "arthrofibrosis",
+      "osteolysis",
+      "abductorDeficiency",
+      "iliopsoas",
+      "adverseLocalTissueReaction",
+      "neurologic",
+      "referredPain",
+      "other"
+    ],
+
+    TSA: [
+      "infection",
+      "asepticLoosening",
+      "instability",
+      "malposition",
+      "periprostheticFracture",
+      "arthrofibrosis",
+      "osteolysis",
+      "rotatorCuff",
+      "subscapularis",
+      "glenoidFailure",
+      "neurologic",
+      "referredPain",
+      "other"
+    ],
+
+    RSA: [
+      "infection",
+      "asepticLoosening",
+      "instability",
+      "malposition",
+      "periprostheticFracture",
+      "arthrofibrosis",
+      "osteolysis",
+      "deltoidDeficiency",
+      "acromialFracture",
+      "glenoidFailure",
+      "neurologic",
+      "referredPain",
+      "other"
+    ]
+  };
 
   function addDiagnosis(
     key,
@@ -1552,7 +1538,9 @@ function panBuildDifferentialEvidence(data, pji) {
     opposing = [],
     limitations = []
   ) {
-    if (!selected.includes(key)) return;
+    if (
+      !applicableDiagnoses[data.joint]?.includes(key)
+    ) return;
 
     results.push({
       key,
@@ -1562,7 +1550,6 @@ function panBuildDifferentialEvidence(data, pji) {
       limitations
     });
   }
-
   /* Infection */
 
   const infectionSupport = [];
