@@ -3196,7 +3196,7 @@ function panBuildClinicalNotesReport(analysis, language) {
     ["Clinical comments", data.clinical.comments],
     ["Infection notes", data.infection.notes],
     ["Imaging notes", data.imaging.notes],
-    ["Differential review", data.differentialReview],
+    
     ["Additional tests", data.additionalTests],
     ["Clinical synthesis", data.clinicalSynthesis],
     ["Surgeon decision", data.surgeonDecision],
