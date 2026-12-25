@@ -293,12 +293,56 @@ function panUpdateJointButtonState() {
     );
   });
 }
-
 function panSelectJoint(joint) {
   if (!PAN_JOINTS[joint]) {
     console.error("PAN: Invalid joint selection:", joint);
     return;
   }
+
+  PAN_STATE.selectedJoint = joint;
+  PAN_STATE.assessment = null;
+  PAN_STATE.report = null;
+
+  panUpdateJointButtonState();
+
+  panSetText(
+    "selectedJointTitle",
+    PAN_JOINTS[joint].name
+  );
+
+  panSetText(
+    "selectedJointDescription",
+    PAN_JOINTS[joint].description
+  );
+
+  // Show assessment before rendering dynamic fields
+  panShow("assessmentPanel");
+  panHide("resultsPanel");
+  panHide("finalReport");
+
+  try {
+    panRenderJointModule(joint);
+    panRenderDiagnosisOptions(joint);
+  } catch (error) {
+    console.error("PAN joint rendering error:", error);
+    alert(
+      "Assessment panel opened, but a rendering error occurred: " +
+      error.message
+    );
+  }
+
+  const panel = pan$("assessmentPanel");
+
+  if (panel) {
+    panel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  } else {
+    alert("PAN ERROR: assessmentPanel was not found in index.html");
+  }
+}
+
 
   PAN_STATE.selectedJoint = joint;
   PAN_STATE.assessment = null;
