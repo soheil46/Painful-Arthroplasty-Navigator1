@@ -3560,7 +3560,41 @@ function panInitialize() {
     PAN_VERSION
   );
 }
+function panResetAssessment() {
+  const form = pan$("panForm");
 
+  if (form) {
+    form.reset();
+  }
+
+  PAN_STATE.assessment = null;
+  PAN_STATE.report = null;
+  PAN_STATE.reportLanguage = "en";
+
+  if (PAN_STATE.selectedJoint) {
+    panRenderJointModule(PAN_STATE.selectedJoint);
+    panRenderDiagnosisOptions(PAN_STATE.selectedJoint);
+    panUpdatePJIFieldsForJoint(PAN_STATE.selectedJoint);
+  }
+
+  [
+    "resultsContent",
+    "reportContent",
+    "assessmentStatus",
+    "clinicalSynthesis",
+    "treatmentPlanning",
+    "differentialReview"
+  ].forEach(id => {
+    const element = pan$(id);
+    if (element) element.innerHTML = "";
+  });
+
+  panHide("resultsPanel");
+  panHide("finalReport");
+  panUpdateLanguageButtons("en");
+
+  return true;
+}
 /* =========================
    33. GLOBAL EXPORTS
 ========================= */
