@@ -2328,50 +2328,6 @@ if (
   addDiagnosis(
     "osteolysis",
     [],
-    [],
-    [
-      "Review serial radiographs and CT when indicated."
-    ]
-  );
-
-  addDiagnosis(
-    "adverseLocalTissueReaction",
-    [],
-    [],
-    [
-      "Consider implant material, wear mechanism, metal ion assessment and cross-sectional imaging when clinically indicated."
-    ]
-  );
-
-  addDiagnosis(
-    "neurologic",
-    [],
-    [],
-    [
-      "Perform focused neurologic examination and consider peripheral nerve or spinal pathology."
-    ]
-  );
-
-  addDiagnosis(
-    "referredPain",
-    [],
-    [],
-    [
-      "Evaluate adjacent joints, spine and extra-articular sources."
-    ]
-  );
-
-  addDiagnosis(
-    "other",
-    [],
-    [],
-    [
-      "Document and investigate other clinically relevant causes."
-    ]
-  );
-
-  return results;
-}
 
 /* =========================
    END OF PART 3
