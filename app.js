@@ -304,7 +304,8 @@ function panSelectJoint(joint) {
   PAN_STATE.report = null;
 
   panUpdateJointButtonState();
-
+   //TEST
+    alert("PAN SELECT JOINT EXECUTED");
   panSetText(
     "selectedJointTitle",
     PAN_JOINTS[joint].name
