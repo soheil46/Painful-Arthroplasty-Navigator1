@@ -320,15 +320,25 @@
           </section>
 
           <section class="form-section">
+  <section class="form-section">
   <h3>7. Surgeon-Selected Diagnoses</h3>
-
   <p class="section-description">
     Select the diagnoses you want to include in the clinical review.
     These selections represent the surgeon's working considerations
     and are kept separate from the system-generated evidence ranking.
   </p>
-
   <div id="diagnosisOptions"></div>
+</section>
+
+<section class="form-section">
+  <h3>8. Automated Differential Diagnosis</h3>
+  <p class="section-description">
+    The system generates a joint-specific differential diagnosis
+    based on the clinical findings, imaging and available investigations.
+    Diagnoses are ranked according to the available supporting evidence.
+    Missing or unassessed information is not considered negative evidence.
+  </p>
+  <div id="differentialReview"></div>
 </section>
 
 <section class="form-section">
