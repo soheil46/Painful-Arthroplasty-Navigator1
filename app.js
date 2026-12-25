@@ -1981,7 +1981,6 @@ function panBuildDiagnosticGaps(data, pji, quality) {
       });
     });
   }
-
   if (
     data.infection.aspiration === "yes" &&
     data.infection.synovialWBC === null
@@ -1989,6 +1988,10 @@ function panBuildDiagnosticGaps(data, pji, quality) {
     gaps.push({
       category: "Infection",
       item: "Synovial WBC count",
+      importance: "Important"
+    });
+  }
+
 
   if (
     !data.imaging.xray
