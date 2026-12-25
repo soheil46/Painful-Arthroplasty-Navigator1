@@ -705,7 +705,7 @@ function panCollectBaseData() {
 
     selectedDiagnoses: panCollectDiagnoses(),
 
-    differentialReview: panValue("differentialReview"),
+    
 
     additionalTests: panValue("additionalTests"),
 
