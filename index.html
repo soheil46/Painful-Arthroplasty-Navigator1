@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Painful Arthroplasty Navigator - Orthopaedic Clinical Decision Support">
+  <meta name="theme-color" content="#102a43">
+  <title>Painful Arthroplasty Navigator | PAN MVP v1</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-content">
+        <div>
+          <h1>Painful Arthroplasty Navigator</h1>
+          <p class="subtitle">Orthopaedic Clinical Decision Support</p>
+          <p class="credit">AI-assisted design by Dr. Soheil Mehdipoor</p>
+        </div>
+        <div class="header-version">PAN MVP v1</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="notice privacy-notice">
+        <strong>Privacy notice:</strong>
+        This prototype processes information in the current browser session only.
+        Patient information is not automatically saved or transmitted.
+        Do not enter identifiable real patient data.
+      </section>
+
+      <section class="notice clinical-notice">
+        <strong>Clinical disclaimer:</strong>
+        This tool supports clinical reasoning and does not replace the treating
+        surgeon's judgment. All findings, diagnostic criteria and treatment
+        recommendations must be reviewed and confirmed by the physician.
+      </section>
+
+      <section id="jointSelectionPanel" class="panel">
+        <h2>Select Joint</h2>
+        <p class="section-description">
+          Select the joint to begin a structured assessment of a painful arthroplasty.
+        </p>
+        <div class="joint-grid">
+          <button type="button" class="joint-button" onclick="panSelectJoint('TKA')">
+            <span class="joint-code">TKA</span>
+            <span class="joint-name">Total Knee Arthroplasty</span>
+          </button>
+          <button type="button" class="joint-button" onclick="panSelectJoint('THA')">
+            <span class="joint-code">THA</span>
+            <span class="joint-name">Total Hip Arthroplasty</span>
+          </button>
+          <button type="button" class="joint-button" onclick="panSelectJoint('TSA')">
+            <span class="joint-code">TSA</span>
+            <span class="joint-name">Total Shoulder Arthroplasty</span>
+          </button>
+          <button type="button" class="joint-button" onclick="panSelectJoint('RSA')">
+            <span class="joint-code">RSA</span>
+            <span class="joint-name">Reverse Shoulder Arthroplasty</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="assessmentPanel" class="panel hidden">
+        <div class="panel-heading">
+          <div>
+            <h2 id="selectedJointTitle">Assessment</h2>
+            <p id="selectedJointDescription" class="section-description"></p>
+          </div>
+          <button type="button" class="secondary-button" onclick="panResetAssessment()">
+            Reset Assessment
+          </button>
+        </div>
+
+        <form id="panForm" onsubmit="return false;">
+
+          <section class="form-section">
+            <h3>1. Patient & Implant Profile</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="patientAge">Age</label>
+                <input id="patientAge" type="number" min="1" max="120">
+              </div>
+              <div class="form-field">
+                <label for="patientSex">Sex</label>
+                <select id="patientSex">
+                  <option value="">Select</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Other / not specified">Other / not specified</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="surgeryDate">Date of index arthroplasty</label>
+                <input id="surgeryDate" type="date">
+              </div>
+              <div class="form-field">
+                <label for="implantType">Implant type / design</label>
+                <input id="implantType" placeholder="Implant model or design">
+              </div>
+              <div class="form-field">
+                <label for="implantFixation">Fixation</label>
+                <select id="implantFixation">
+                  <option value="">Select</option>
+                  <option value="Cemented">Cemented</option>
+                  <option value="Cementless">Cementless</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="previousRevision">Previous revision surgery</label>
+                <select id="previousRevision">
+                  <option value="">Select</option>
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>2. Pain Assessment</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="painOnset">Pain onset</label>
+                <select id="painOnset">
+                  <option value="">Select</option>
+                  <option value="Immediate postoperative">Immediate postoperative</option>
+                  <option value="Early postoperative">Early postoperative</option>
+                  <option value="After pain-free interval">After pain-free interval</option>
+                  <option value="Gradual onset">Gradual onset</option>
+                  <option value="Acute onset">Acute onset</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="painDuration">Pain duration</label>
+                <input id="painDuration" placeholder="e.g. 6 months">
+              </div>
+              <div class="form-field">
+                <label for="painSeverity">Pain severity (0–10)</label>
+                <input id="painSeverity" type="number" min="0" max="10">
+              </div>
+              <div class="form-field">
+                <label for="painPattern">Pain pattern</label>
+                <select id="painPattern">
+                  <option value="">Select</option>
+                  <option value="Rest pain">Rest pain</option>
+                  <option value="Activity-related">Activity-related</option>
+                  <option value="Start-up pain">Start-up pain</option>
+                  <option value="Night pain">Night pain</option>
+                  <option value="Mechanical pain">Mechanical pain</option>
+                  <option value="Mixed">Mixed</option>
+                  <option value="Unclear">Unclear</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="painLocation">Pain location</label>
+                <input id="painLocation" placeholder="Location of pain">
+              </div>
+              <div class="form-field">
+                <label for="painProgression">Pain progression</label>
+                <select id="painProgression">
+                  <option value="">Select</option>
+                  <option value="Improving">Improving</option>
+                  <option value="Stable">Stable</option>
+                  <option value="Progressive">Progressive</option>
+                  <option value="Fluctuating">Fluctuating</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="painNotes">Additional pain history</label>
+              <textarea id="painNotes" data-voice-target placeholder="Describe relevant pain characteristics"></textarea>
+              <button type="button" class="voice-btn" data-voice-for="painNotes">🎤 Voice input</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>3. General Clinical Assessment</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="fever">Fever</label>
+                <select id="fever">
+                  <option value="">Select</option>
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="woundDrainage">Wound drainage / sinus</label>
+                <select id="woundDrainage">
+                  <option value="">Select</option>
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="erythema">Erythema / warmth</label>
+                <select id="erythema">
+                  <option value="">Select</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Present">Present</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="swelling">Swelling / effusion</label>
+                <select id="swelling">
+                  <option value="">Select</option>
+                  <option value="Absent">Absent</option>
+                  <option value="Present">Present</option>
+                  <option value="Unknown">Unknown</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>4. Infection Assessment & Laboratory Data</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="esr">ESR (mm/hr)</label>
+                <input id="esr" type="number" min="0">
+              </div>
+              <div class="form-field">
+                <label for="crp">CRP (mg/L)</label>
+                <input id="crp" type="number" min="0">
+              </div>
+              <div class="form-field">
+                <label for="aspiration">Joint aspiration</label>
+                <select id="aspiration">
+                  <option value="">Select</option>
+                  <option value="Not performed">Not performed</option>
+                  <option value="Dry tap">Dry tap</option>
+                  <option value="Fluid obtained">Fluid obtained</option>
+                  <option value="Not possible">Not possible</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="synovialWBC">Synovial WBC</label>
+                <input id="synovialWBC" type="number" min="0">
+              </div>
+              <div class="form-field">
+                <label for="synovialPMN">Synovial PMN (%)</label>
+                <input id="synovialPMN" type="number" min="0" max="100">
+              </div>
+              <div class="form-field">
+                <label for="culture">Culture result</label>
+                <select id="culture">
+                  <option value="">Select</option>
+                  <option value="Not performed">Not performed</option>
+                  <option value="Negative">Negative</option>
+                  <option value="Positive">Positive</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Contaminant suspected">Contaminant suspected</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="cultureOrganism">Organism / culture details</label>
+              <input id="cultureOrganism" placeholder="e.g. Staphylococcus epidermidis, C. acnes">
+            </div>
+            <div class="form-field">
+              <label for="infectionNotes">Additional infection-related information</label>
+              <textarea id="infectionNotes" data-voice-target></textarea>
+              <button type="button" class="voice-btn" data-voice-for="infectionNotes">🎤 Voice input</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>5. Joint-specific Clinical Examination</h3>
+            <div id="jointSpecificFields"></div>
+          </section>
+
+          <section class="form-section">
+            <h3>6. Imaging & Other Investigations</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="xray">Plain radiographs</label>
+                <select id="xray">
+                  <option value="">Select</option>
+                  <option value="Normal / unchanged">Normal / unchanged</option>
+                  <option value="Radiolucent lines">Radiolucent lines</option>
+                  <option value="Migration / subsidence">Migration / subsidence</option>
+                  <option value="Osteolysis">Osteolysis</option>
+                  <option value="Fracture">Fracture</option>
+                  <option value="Other abnormality">Other abnormality</option>
+                  <option value="Not available">Not available</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="ct">CT findings</label>
+                <select id="ct">
+                  <option value="">Select</option>
+                  <option value="Not performed">Not performed</option>
+                  <option value="No significant abnormality">No significant abnormality</option>
+                  <option value="Malposition">Malposition</option>
+                  <option value="Osteolysis">Osteolysis</option>
+                  <option value="Component loosening suspected">Component loosening suspected</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="otherImaging">Other imaging</label>
+                <input id="otherImaging" placeholder="SPECT-CT, ultrasound, MRI, etc.">
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="imagingNotes">Imaging details</label>
+              <textarea id="imagingNotes" data-voice-target></textarea>
+              <button type="button" class="voice-btn" data-voice-for="imagingNotes">🎤 Voice input</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>7. Differential Diagnosis</h3>
+            <p class="section-description">
+              Select one or more possible diagnoses. Unselected diagnoses are not assumed absent.
+            </p>
+            <div id="diagnosisOptions" class="diagnosis-options"></div>
+            <div id="differentialReview"></div>
+          </section>
+
+          <section class="form-section">
+            <h3>8. Clinical Comments & Missing Information</h3>
+            <div class="form-field">
+              <label for="clinicalComments">Surgeon's clinical comments</label>
+              <textarea id="clinicalComments" data-voice-target></textarea>
+              <button type="button" class="voice-btn" data-voice-for="clinicalComments">🎤 Voice input</button>
+            </div>
+            <div class="form-field">
+              <label for="additionalTests">Additional tests / investigations</label>
+              <textarea id="additionalTests" data-voice-target></textarea>
+              <button type="button" class="voice-btn" data-voice-for="additionalTests">🎤 Voice input</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>9. Clinical Synthesis & Decision</h3>
+            <div id="assessmentStatus"></div>
+            <div id="clinicalSynthesis"></div>
+            <div class="form-field">
+              <label for="surgeonDecision">Surgeon's working diagnosis / decision</label>
+              <textarea id="surgeonDecision" data-voice-target></textarea>
+              <button type="button" class="voice-btn" data-voice-for="surgeonDecision">🎤 Voice input</button>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3>10. Treatment Planning</h3>
+            <div id="treatmentPlanning"></div>
+          </section>
+
+          <div class="form-actions">
+            <button type="button" class="primary-button" onclick="panRunAssessment()">
+              Run Clinical Assessment
+            </button>
+            <button type="button" class="secondary-button" onclick="panGenerateReport()">
+              Generate Report
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="resultsPanel" class="panel hidden">
+        <h2>Clinical Assessment Results</h2>
+        <div id="resultsContent"></div>
+      </section>
+
+      <section id="finalReport" class="panel hidden">
+        <div class="report-header">
+          <h2>Painful Arthroplasty Navigator</h2>
+          <p>Clinical Assessment Report</p>
+          <p class="credit">AI-assisted design by Dr. Soheil Mehdipoor</p>
+        </div>
+        <div class="report-language-actions">
+          <button type="button" onclick="panSetReportLanguage('en')">English Report</button>
+          <button type="button" onclick="panSetReportLanguage('fa')">گزارش فارسی</button>
+        </div>
+        <div id="reportContent"></div>
+        <div class="report-actions">
+          <button type="button" onclick="window.print()">Print / Save PDF</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Painful Arthroplasty Navigator · PAN MVP v1
+      <br>
+      AI-assisted design by Dr. Soheil Mehdipoor
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
