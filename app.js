@@ -1460,75 +1460,486 @@ function panFindingNormal(value, terms = []) {
     normalized === panNormalize(term)
   );
 }
+
 function panBuildDifferentialEvidence(data, pji) {
   const results = [];
 
   const jointDiagnoses = {
     TKA: [
-      "infection",
-      "asepticLoosening",
-      "instability",
-      "malposition",
-      "polyethyleneWear",
-      "periprostheticFracture",
-      "arthrofibrosis",
-      "extensorMechanism",
-      "patellofemoral",
-      "osteolysis",
-      "neurologic",
-      "referredPain",
-      "other"
+      "infection", "asepticLoosening", "instability",
+      "malposition", "polyethyleneWear",
+      "periprostheticFracture", "arthrofibrosis",
+      "extensorMechanism", "patellofemoral",
+      "osteolysis", "neurologic", "referredPain", "other"
     ],
-
     THA: [
-      "infection",
-      "asepticLoosening",
-      "instability",
-      "malposition",
-      "polyethyleneWear",
-      "periprostheticFracture",
-      "arthrofibrosis",
-      "osteolysis",
-      "abductorDeficiency",
-      "iliopsoas",
-      "adverseLocalTissueReaction",
-      "neurologic",
-      "referredPain",
-      "other"
+      "infection", "asepticLoosening", "instability",
+      "malposition", "polyethyleneWear",
+      "periprostheticFracture", "arthrofibrosis",
+      "osteolysis", "abductorDeficiency", "iliopsoas",
+      "adverseLocalTissueReaction", "neurologic",
+      "referredPain", "other"
     ],
-
     TSA: [
-      "infection",
-      "asepticLoosening",
-      "instability",
-      "malposition",
-      "periprostheticFracture",
-      "arthrofibrosis",
-      "osteolysis",
-      "rotatorCuff",
-      "subscapularis",
-      "glenoidFailure",
-      "neurologic",
-      "referredPain",
-      "other"
+      "infection", "asepticLoosening", "instability",
+      "malposition", "periprostheticFracture",
+      "arthrofibrosis", "osteolysis", "rotatorCuff",
+      "subscapularis", "glenoidFailure",
+      "neurologic", "referredPain", "other"
     ],
-
     RSA: [
-      "infection",
-      "asepticLoosening",
-      "instability",
-      "malposition",
-      "periprostheticFracture",
-      "arthrofibrosis",
-      "osteolysis",
-      "deltoidDeficiency",
-      "acromialFracture",
-      "glenoidFailure",
-      "neurologic",
-      "referredPain",
-      "other"
+      "infection", "asepticLoosening", "instability",
+      "malposition", "periprostheticFracture",
+      "arthrofibrosis", "osteolysis",
+      "deltoidDeficiency", "acromialFracture",
+      "glenoidFailure", "neurologic",
+      "referredPain", "other"
     ]
   };
+
+  const allowed = jointDiagnoses[data.joint] || [];
+
+  function addDiagnosis(key, supporting = [], opposing = [], limitations = []) {
+    if (!allowed.includes(key)) return;
+
+    const support = supporting.filter(Boolean);
+    const oppose = opposing.filter(Boolean);
+    const limits = limitations.filter(Boolean);
+
+    const evidenceCount = support.length;
+
+    let evidenceStatus = "No specific supporting evidence documented";
+
+    if (evidenceCount >= 2) {
+      evidenceStatus = "Multiple supporting findings";
+    } else if (evidenceCount === 1) {
+      evidenceStatus = "One supporting finding";
+    }
+
+    results.push({
+      key,
+      diagnosis: panDiagnosisLabel(key),
+      supporting: support,
+      opposing: oppose,
+      limitations: limits,
+      evidenceCount,
+      evidenceStatus,
+      priorityScore: evidenceCount * 2
+    });
+  }
+
+  function abnormal(key, terms) {
+    return panFindingAbnormal(panFinding(data, key), terms);
+  }
+
+  function normal(key, terms) {
+    return panFindingNormal(panFinding(data, key), terms);
+  }
+
+  function findingText(key) {
+    const value = panFinding(data, key);
+    return panIsUnassessed(value) ? "" : `${key}: ${value}`;
+  }
+
+  /* INFECTION */
+
+  const infectionSupport = [];
+  const infectionOpposing = [];
+  const infectionLimitations = [];
+
+  if (pji?.status === "infected") {
+    infectionSupport.push(
+      "PJI assessment classified the case as infected."
+    );
+  }
+
+  if (panIsYes(data.clinical?.fever)) {
+    infectionSupport.push("Fever reported.");
+  }
+
+  if (panIsYes(data.clinical?.woundDrainage)) {
+    infectionSupport.push("Wound drainage reported.");
+  }
+
+  if (panIsYes(data.clinical?.erythema)) {
+    infectionSupport.push("Erythema reported.");
+  }
+
+  if (data.infection?.crp !== null &&
+      data.infection?.crp > 10) {
+    infectionSupport.push("CRP above 10 mg/L.");
+  }
+
+  if (data.infection?.esr !== null &&
+      data.infection?.esr > 30) {
+    infectionSupport.push("ESR above 30 mm/h.");
+  }
+
+  if (data.infection?.culture === "positive") {
+    infectionSupport.push("Positive culture reported.");
+  }
+
+  if (pji?.status === "notinfected") {
+    infectionOpposing.push(
+      "Preoperative criteria do not meet the applicable infection threshold."
+    );
+  }
+
+  if (panIsNo(data.clinical?.fever)) {
+    infectionOpposing.push("No fever reported.");
+  }
+
+  if (panIsNo(data.clinical?.woundDrainage)) {
+    infectionOpposing.push("No wound drainage reported.");
+  }
+
+  if (
+    pji?.status === "incomplete" ||
+    pji?.status === "inconclusive" ||
+    pji?.status === "review"
+  ) {
+    infectionLimitations.push(
+      "Infection assessment remains incomplete or requires clinical review."
+    );
+  }
+
+  if (data.joint === "TSA" || data.joint === "RSA") {
+    infectionLimitations.push(
+      "Shoulder PJI may present subtly; low-virulence organisms require careful microbiological interpretation."
+    );
+  }
+
+  infectionLimitations.push(
+    "Absence of fever or wound drainage does not exclude PJI."
+  );
+
+  addDiagnosis(
+    "infection",
+    infectionSupport,
+    infectionOpposing,
+    infectionLimitations
+  );
+
+  /* ASEPTIC LOOSENING */
+
+  const looseningSupport = [];
+  const looseningOpposing = [];
+
+  const componentKeys = {
+    TSA: ["shoulderGlenoid"],
+    RSA: ["rsaHumeral", "shoulderGlenoid"]
+  };
+
+  (componentKeys[data.joint] || []).forEach(key => {
+    const value = panFinding(data, key);
+
+    if (abnormal(key, ["migration", "suspected loosening", "loosening"])) {
+      looseningSupport.push(findingText(key));
+    } else if (abnormal(key, ["apparently stable"])) {
+      looseningOpposing.push(`${key}: apparently stable.`);
+    }
+  });
+
+  addDiagnosis(
+    "asepticLoosening",
+    looseningSupport,
+    looseningOpposing,
+    [
+      "Correlate serial radiographs, component migration, fixation and infection assessment.",
+      "Imaging availability alone is not evidence of loosening.",
+      "Do not label loosening as aseptic until infection has been appropriately assessed."
+    ]
+  );
+
+  /* INSTABILITY */
+
+  const instabilityKeys = {
+    TKA: ["kneeInstability"],
+    THA: ["hipInstability"],
+    TSA: ["shoulderInstability"],
+    RSA: ["rsaInstability"]
+  };
+
+  const instabilitySupport = [];
+  const instabilityOpposing = [];
+
+  (instabilityKeys[data.joint] || []).forEach(key => {
+    if (abnormal(key, [
+      "yes", "occasional", "anterior instability",
+      "posterior instability", "recurrent dislocation",
+      "subluxation symptoms", "during walking",
+      "during stair descent", "history of dislocation"
+    ])) {
+      instabilitySupport.push(findingText(key));
+    } else if (normal(key, ["stable"])) {
+      instabilityOpposing.push(`${key}: no instability documented.`);
+    }
+  });
+
+  addDiagnosis(
+    "instability",
+    instabilitySupport,
+    instabilityOpposing,
+    [
+      "Correlate symptoms with examination, implant design, component position and soft-tissue competence."
+    ]
+  );
+
+  /* COMPONENT MALPOSITION */
+
+  addDiagnosis(
+    "malposition",
+    [],
+    [],
+    [
+      "Component malposition has not been established by the mere availability of CT or radiographs.",
+      "Assess component orientation using appropriate joint-specific imaging and reference axes."
+    ]
+  );
+
+  /* POLYETHYLENE WEAR */
+
+  addDiagnosis(
+    "polyethyleneWear",
+    [],
+    [],
+    [
+      "Assess eccentric polyethylene wear, osteolysis, particle disease and component integrity.",
+      "No specific wear finding is currently documented."
+    ]
+  );
+
+  /* PERIPROSTHETIC FRACTURE */
+
+  const fractureSupport = [];
+  const fractureText = [
+    data.imaging?.notes || "",
+    data.imaging?.other || ""
+  ].join(" ").toLowerCase();
+
+  if (
+    fractureText.includes("fracture") ||
+    fractureText.includes("شکستگی")
+  ) {
+    fractureSupport.push(
+      "Fracture-related terminology appears in the documented imaging notes; verify the actual imaging."
+    );
+  }
+
+  if (data.joint === "RSA" &&
+      abnormal("rsaAcromion", [
+        "suspected fracture", "confirmed fracture"
+      ])) {
+    fractureSupport.push(findingText("rsaAcromion"));
+  }
+
+  addDiagnosis(
+    "periprostheticFracture",
+    fractureSupport,
+    [],
+    [
+      "Confirm fracture presence and characterize location, displacement, implant stability and bone stock.",
+      "Availability of imaging alone does not establish fracture."
+    ]
+  );
+
+  /* ARTHROFIBROSIS / STIFFNESS */
+
+  const romKeys = {
+    TKA: ["kneeROM"],
+    THA: [],
+    TSA: ["shoulderROM"],
+    RSA: ["rsaROM"]
+  };
+
+  const stiffnessSupport = [];
+
+  (romKeys[data.joint] || []).forEach(key => {
+    if (abnormal(key, [
+      "restricted", "contracture", "severely restricted"
+    ])) {
+      stiffnessSupport.push(findingText(key));
+    }
+  });
+
+  addDiagnosis(
+    "arthrofibrosis",
+    stiffnessSupport,
+    [],
+    [
+      "Restricted motion is not synonymous with arthrofibrosis.",
+      "Exclude infection, mechanical obstruction, component malposition and pain inhibition."
+    ]
+  );
+
+  /* TKA-SPECIFIC */
+
+  if (data.joint === "TKA") {
+    addDiagnosis(
+      "extensorMechanism",
+      abnormal("kneeExtensor", [
+        "extensor lag", "disrupted", "unable"
+      ]) ? [findingText("kneeExtensor")] : [],
+      [],
+      ["Assess extensor mechanism continuity and functional integrity."]
+    );
+
+    addDiagnosis(
+      "patellofemoral",
+      abnormal("kneePatella", [
+        "maltracking", "subluxation", "dislocation"
+      ]) ? [findingText("kneePatella")] : [],
+      [],
+      ["Correlate with axial imaging and dynamic patellar tracking."]
+    );
+  }
+
+  /* THA-SPECIFIC */
+
+  if (data.joint === "THA") {
+    addDiagnosis(
+      "abductorDeficiency",
+      abnormal("hipAbductor", [
+        "weakness", "trendelenburg", "tear"
+      ]) ? [findingText("hipAbductor")] : [],
+      [],
+      ["Assess abductor mechanism and superior gluteal nerve function."]
+    );
+
+    addDiagnosis(
+      "iliopsoas",
+      abnormal("hipIliopsoas", [
+        "pain", "impingement"
+      ]) ? [findingText("hipIliopsoas")] : [],
+      [],
+      ["Evaluate cup prominence and reproduce symptoms with resisted hip flexion."]
+    );
+  }
+
+  /* TSA-SPECIFIC */
+
+  if (data.joint === "TSA") {
+    addDiagnosis(
+      "rotatorCuff",
+      abnormal("shoulderCuff", [
+        "weakness", "suspected tear", "confirmed tear"
+      ]) ? [findingText("shoulderCuff")] : [],
+      [],
+      ["Assess cuff integrity and functional relevance."]
+    );
+
+    addDiagnosis(
+      "subscapularis",
+      abnormal("shoulderSubscap", [
+        "weakness", "insufficiency", "failure"
+      ]) ? [findingText("shoulderSubscap")] : [],
+      [],
+      ["Assess subscapularis integrity and anterior stability."]
+    );
+
+    addDiagnosis(
+      "glenoidFailure",
+      abnormal("shoulderGlenoid", [
+        "loosening", "migration", "osteolysis"
+      ]) ? [findingText("shoulderGlenoid")] : [],
+      [],
+      ["Assess glenoid fixation, bone stock and component version."]
+    );
+  }
+
+  /* RSA-SPECIFIC */
+
+  if (data.joint === "RSA") {
+    addDiagnosis(
+      "deltoidDeficiency",
+      abnormal("rsaDeltoid", [
+        "weakness", "dysfunction"
+      ]) ? [findingText("rsaDeltoid")] : [],
+      [],
+      ["Assess deltoid function and axillary nerve integrity."]
+    );
+
+    addDiagnosis(
+      "acromialFracture",
+      abnormal("rsaAcromion", [
+        "tenderness", "suspected fracture", "confirmed fracture"
+      ]) ? [findingText("rsaAcromion")] : [],
+      [],
+      ["Consider CT when clinical suspicion persists despite inconclusive radiographs."]
+    );
+
+    addDiagnosis(
+      "glenoidFailure",
+      abnormal("shoulderGlenoid", [
+        "loosening", "migration", "osteolysis"
+      ]) ? [findingText("shoulderGlenoid")] : [],
+      [],
+      ["Assess glenoid fixation, bone stock and component integrity."]
+    );
+  }
+
+  /* OTHER CAUSES */
+
+  addDiagnosis(
+    "osteolysis",
+    [],
+    [],
+    ["Review serial radiographs and CT when indicated."]
+  );
+
+  addDiagnosis(
+    "adverseLocalTissueReaction",
+    [],
+    [],
+    [
+      "Consider implant material, wear mechanism, metal ion assessment and cross-sectional imaging when clinically indicated."
+    ]
+  );
+
+  addDiagnosis(
+    "neurologic",
+    [],
+    [],
+    [
+      "Perform focused neurologic examination and consider peripheral nerve or spinal pathology."
+    ]
+  );
+
+  addDiagnosis(
+    "referredPain",
+    [],
+    [],
+    [
+      "Evaluate adjacent joints, spine and extra-articular sources."
+    ]
+  );
+
+  addDiagnosis(
+    "other",
+    [],
+    [],
+    ["Document and investigate other clinically relevant causes."]
+  );
+
+  /* RANKING
+     This is an evidence-ordering aid, not a validated
+     diagnostic probability or clinical score.
+  */
+
+  results.sort((a, b) => {
+    if (b.priorityScore !== a.priorityScore) {
+      return b.priorityScore - a.priorityScore;
+    }
+    return a.diagnosis.localeCompare(b.diagnosis);
+  });
+
+  results.forEach((item, index) => {
+    item.rank = index + 1;
+  });
+
+  return results;
+}
+
 
   function addDiagnosis(
     key,
