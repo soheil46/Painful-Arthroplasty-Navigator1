@@ -3621,3 +3621,35 @@ if (document.readyState === "loading") {
    END OF PAN MVP
    Version 3.0.0
 ========================= */
+/* =========================
+   FIX: JOINT-SPECIFIC PJI FIELDS
+========================= */
+
+function panUpdatePJIFieldsForJoint(joint) {
+  const fields = document.querySelectorAll(
+    "#panAdvancedPJIFields .form-field"
+  );
+
+  fields.forEach(field => {
+    const label = field.querySelector("label");
+
+    if (!label) return;
+
+    const isShoulderField =
+      label.textContent.trim().startsWith("Shoulder:");
+
+    if (isShoulderField) {
+      field.style.display =
+        (joint === "TSA" || joint === "RSA")
+          ? ""
+          : "none";
+    }
+  });
+}
+
+const panOriginalSelectJoint = window.panSelectJoint;
+
+window.panSelectJoint = function(joint) {
+  panOriginalSelectJoint(joint);
+  panUpdatePJIFieldsForJoint(joint);
+};
