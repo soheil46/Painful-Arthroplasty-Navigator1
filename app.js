@@ -3605,7 +3605,7 @@ window.panGenerateReport = panGenerateReport;
 window.panSetReportLanguage = panSetReportLanguage;
 window.panStartVoice = panStartVoice;
 window.panInitialize = panInitialize;
-
+window.panResetAssessment = panResetAssessment;
 /* =========================
    34. APPLICATION START
 ========================= */
