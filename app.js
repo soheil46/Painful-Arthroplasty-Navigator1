@@ -3650,22 +3650,3 @@ function panUpdatePJIFieldsForJoint(joint) {
   });
 }
 
-const panOriginalSelectJoint = window.panSelectJoint;
-
-window.panSelectJoint = function(joint) {
-  try {
-    console.log("PAN: Joint selected:", joint);
-
-    panOriginalSelectJoint(joint);
-
-    console.log("PAN: Original selection completed");
-
-    panUpdatePJIFieldsForJoint(joint);
-
-    console.log("PAN: PJI fields updated");
-
-  } catch (error) {
-    console.error("PAN joint selection error:", error);
-    alert("PAN Error: " + error.message);
-  }
-};
