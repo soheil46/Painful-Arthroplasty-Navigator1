@@ -293,7 +293,6 @@ function panUpdateJointButtonState() {
     );
   });
 }
-
 function panSelectJoint(joint) {
   if (!PAN_JOINTS[joint]) {
     console.error("PAN: Invalid joint selection:", joint);
@@ -316,18 +315,15 @@ function panSelectJoint(joint) {
     PAN_JOINTS[joint].description
   );
 
-  // Display assessment panel first
   panShow("assessmentPanel");
   panHide("resultsPanel");
   panHide("finalReport");
 
-  // Render joint-specific fields
-  try {
-    panRenderJointModule(joint);
-    panRenderDiagnosisOptions(joint);
-  } catch (error) {
-    console.error("PAN rendering error:", error);
-    alert("PAN Rendering Error: " + error.message);
+  panRenderJointModule(joint);
+  panRenderDiagnosisOptions(joint);
+
+  if (typeof panUpdatePJIFieldsForJoint === "function") {
+    panUpdatePJIFieldsForJoint(joint);
   }
 
   const panel = pan$("assessmentPanel");
@@ -337,9 +333,6 @@ function panSelectJoint(joint) {
       behavior: "smooth",
       block: "start"
     });
-  } else {
-    console.error("PAN: assessmentPanel not found");
-    alert("Assessment panel not found in index.html");
   }
 }
 
