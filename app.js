@@ -574,18 +574,21 @@ function panRenderDiagnosisOptions(joint) {
     ...common,
     ...(specific[joint] || [])
   ]);
-
-  container.innerHTML = diagnoses.map(key => `
-    <label class="diagnosis-option">
-      <input
-        type="checkbox"
-        name="panDiagnosis"
-        value="${panEscape(key)}"
-      >
-      <span>${panEscape(PAN_DIAGNOSES[key])}</span>
-    </label>
-  `).join("");
-}
+container.innerHTML = `
+    <div class="diagnosis-grid">
+      ${diagnoses.map(key => `
+        <label class="pan-diagnosis-option">
+          <input
+            type="checkbox"
+            name="panDiagnosis"
+            value="${panEscape(key)}"
+          >
+          <span>${panEscape(PAN_DIAGNOSES[key] || key)}</span>
+        </label>
+      `).join("")}
+    </div>
+  `;
+  
 
 /* =========================
    END OF PART 1
