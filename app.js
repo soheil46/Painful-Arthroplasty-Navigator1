@@ -302,37 +302,7 @@ function panSelectJoint(joint) {
   
 
 
-  PAN_STATE.selectedJoint = joint;
-  PAN_STATE.assessment = null;
-  PAN_STATE.report = null;
-
-  panUpdateJointButtonState();
-
-  panSetText(
-    "selectedJointTitle",
-    PAN_JOINTS[joint].name
-  );
-
-  panSetText(
-    "selectedJointDescription",
-    PAN_JOINTS[joint].description
-  );
-
-  panRenderJointModule(joint);
-  panRenderDiagnosisOptions(joint);
-
-  panShow("assessmentPanel");
-  panHide("resultsPanel");
-  panHide("finalReport");
-
-  const panel = pan$("assessmentPanel");
-  if (panel) {
-    panel.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-}
+  
 
 /* =========================
    5. JOINT-SPECIFIC FIELDS
