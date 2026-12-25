@@ -1659,13 +1659,34 @@ function panBuildDifferentialEvidence(data, pji) {
     );
   }
 
-  if (
-    data.imaging.xray
-  ) {
-    looseningSupport.push(
-      "Radiographic information is available for review."
-    );
-  }
+  const xrayFinding = panNormalize(data.imaging.xray);
+
+if (
+  [
+    "radiolucentlines",
+    "migration/subsidence",
+    "osteolysis"
+  ].includes(xrayFinding)
+) {
+  looseningSupport.push(
+    "Radiographic finding potentially consistent with component loosening or related osteolysis."
+  );
+}
+
+if (
+  xrayFinding === "normal/unchanged"
+) {
+  looseningOpposing.push(
+    "No interval radiographic abnormality reported on the available plain radiographs."
+  );
+}
+
+if (
+  !xrayFinding ||
+  xrayFinding === "notavailable"
+) {
+  looseningOpposing.length = looseningOpposing.length;
+}
 
   addDiagnosis(
     "asepticLoosening",
