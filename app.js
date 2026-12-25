@@ -1549,24 +1549,7 @@ function panBuildDifferentialEvidence(data, pji) {
 
 
 
-  function addDiagnosis(
-    key,
-    supporting = [],
-    opposing = [],
-    limitations = []
-  ) {
-    if (
-      !applicableDiagnoses[data.joint]?.includes(key)
-    ) return;
-
-    results.push({
-      key,
-      diagnosis: panDiagnosisLabel(key),
-      supporting,
-      opposing,
-      limitations
-    });
-  }
+  
   /* Infection */
 
   const infectionSupport = [];
